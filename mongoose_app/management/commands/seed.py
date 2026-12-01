@@ -55,16 +55,16 @@ class Command(BaseCommand):
 
     def remove_data(self):
         models = [
-            Configuration,
-            User,
             Card,
             CardConfirmation,
-            TopUpTransaction,
-            IDealTransaction,
-            SaleTransaction,
-            ProductTransactions,
-            Product,
             Category,
+            Configuration,
+            IDealTransaction,
+            Product,
+            ProductTransactions,
+            SaleTransaction,
+            TopUpTransaction,
+            User,
             VAT,
         ]
         for model in models:

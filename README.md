@@ -83,3 +83,20 @@ docker compose up -d
 # Server
 uv run --env-file .env manage.py runserver
 ```
+
+### When running magnificent-sloth locally
+
+When you want to run sloth locally next to your local mongoose instance, you
+must configure it to run correctly. Fortunately, this is quite easy. Open the
+`.env` in sloth, and set the following values:
+
+```env
+TEST_UUID=12345678 # is set by mongoose during seeding
+SLOTH_ENV=dev      # enables logging in with TEST_UUID
+
+# Target mongoose server
+PROTOCOL=http:
+HOST=localhost
+PORT=8000
+TOKEN=token
+```

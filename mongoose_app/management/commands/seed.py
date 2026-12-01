@@ -152,7 +152,11 @@ class Command(BaseCommand):
                 active = randint(0, 9) != 0
                 name = faker.card_name()
 
-                card = Card(card_id, faker.ean(length=8), name, active, user.id)
+                # Make the first card with a given card and always enabled
+                if card_id == 0:
+                    card = Card(card_id, "12345678"         , name, True  , user.id)
+                else:
+                    card = Card(card_id, faker.ean(length=8), name, active, user.id)
                 card.save()
                 cards.append(card)
                 card_id += 1

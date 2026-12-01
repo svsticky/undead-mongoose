@@ -123,7 +123,7 @@ def can_buy_alcohol(user):
         if birthday
         else 0
     )
-    alc_time = Configuration.objects.get(pk=1).alc_time
+    alc_time = Configuration.objects.first().alc_time
     now = timezone.localtime(timezone.now())
     return now.time() > alc_time and age > 17
 

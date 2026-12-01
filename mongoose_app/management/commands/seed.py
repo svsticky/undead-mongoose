@@ -22,23 +22,6 @@ from mongoose_app.models import (
     PaymentStatus,
 )
 
-# Models seeded with explicit integer pks -- their auto-increment sequences
-# need resyncing afterwards, or the next ordinary (non-seed) insert collides
-# with an existing id. IDealTransaction is excluded: its pk is a UUID.
-MODELS_WITH_EXPLICIT_PKS = [
-    Configuration,
-    Category,
-    VAT,
-    Product,
-    User,
-    Card,
-    CardConfirmation,
-    TopUpTransaction,
-    SaleTransaction,
-    ProductTransactions,
-]
-
-
 class Command(BaseCommand):
     help = "Seed the database"
     requires_migration_checks = True
@@ -51,43 +34,24 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.remove_data()
         self.seed(options["seed"])
-        self.fix_sequences()
 
     def remove_data(self):
         models = [
-            Configuration,
-            User,
             Card,
             CardConfirmation,
-            TopUpTransaction,
-            IDealTransaction,
-            SaleTransaction,
-            ProductTransactions,
-            Product,
             Category,
+            Configuration,
+            IDealTransaction,
+            Product,
+            ProductTransactions,
+            SaleTransaction,
+            TopUpTransaction,
+            User,
             VAT,
         ]
         for model in models:
             model.objects.all().delete()
         self.stdout.write(self.style.SUCCESS("Removed all model records"))
-
-    def fix_sequences(self):
-        # Django's own sequence_reset_sql breaks when the seeded ids start
-        # at 0 (setval(..., 0, true) is out of range for a sequence whose
-        # minvalue is 1), which is exactly what this command does. Instead,
-        # point the sequence's next value at max(id) + 1 directly, using
-        # is_called=false so nextval() returns that value unchanged rather
-        # than value + 1.
-        with connection.cursor() as cursor:
-            for model in MODELS_WITH_EXPLICIT_PKS:
-                table = model._meta.db_table
-                column = model._meta.pk.column
-                cursor.execute(
-                    f'SELECT setval(pg_get_serial_sequence(%s, %s), '
-                    f'(SELECT COALESCE(MAX("{column}"), 0) + 1 FROM "{table}"), false)',
-                    [table, column],
-                )
-        self.stdout.write(self.style.SUCCESS("Synced primary key sequences"))
 
     def seed(self, seed):
         def print(s):
@@ -152,7 +116,11 @@ class Command(BaseCommand):
                 active = randint(0, 9) != 0
                 name = faker.card_name()
 
-                card = Card(card_id, faker.ean(length=8), name, active, user.id)
+                # Make the first card with a given card and always enabled
+                if card_id == 0:
+                    card = Card(card_id, "12345678"         , name, True  , user.id)
+                else:
+                    card = Card(card_id, faker.ean(length=8), name, active, user.id)
                 card.save()
                 cards.append(card)
                 card_id += 1
